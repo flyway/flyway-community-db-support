@@ -21,14 +21,14 @@
     <parent>
         <groupId>org.flywaydb</groupId>
         <artifactId>flyway-parent</artifactId>
-        <version>11.9.0</version>
+        <version>13.13.0</version>
         <relativePath/>
     </parent>
     <modelVersion>4.0.0</modelVersion>
 
     <artifactId>flyway-community-db-support</artifactId>
     <packaging>pom</packaging>
-    <version>10.26.5</version>
+    <version>10.26.6</version>
     <name>${project.artifactId}</name>
 
     <modules>
@@ -48,8 +48,7 @@
     </modules>
 
     <properties>
-        <version.flyway>13.12.2</version.flyway>
-        <version.lombok>1.18.46</version.lombok>
+        <version.flyway>13.13.0</version.flyway>
     </properties>
 
     <dependencyManagement>
@@ -62,6 +61,16 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
+
+    <dependencies>
+        <!-- flyway-parent's surefire argLine uses mockito-core.jar as a -javaagent, so it must be
+             resolved into the local repository even if no module's tests use Mockito directly -->
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
 
     <build>
         <pluginManagement>
