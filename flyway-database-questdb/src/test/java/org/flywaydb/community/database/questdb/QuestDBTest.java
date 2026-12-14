@@ -21,16 +21,18 @@ package org.flywaydb.community.database.questdb;
 
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.output.MigrateResult;
-import org.junit.Rule;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.utility.DockerImageName;
 
 import java.sql.*;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
-public class QuestDBTest {
+@Testcontainers
+class QuestDBTest {
     private static final DockerImageName QUESTDB_IMAGE = DockerImageName.parse("questdb/questdb:9.3.5");
     private static final long ASSERT_QUERY_TIMEOUT = 60000L;
     private static final int HTTP_PORT = 9000;
@@ -39,13 +41,13 @@ public class QuestDBTest {
     private static final String USER = "admin";
     private static final String PWD = "quest";
 
-    @Rule
-    public GenericContainer<?> questdb = new GenericContainer<>(QUESTDB_IMAGE)
+    @Container
+    private final GenericContainer<?> questdb = new GenericContainer<>(QUESTDB_IMAGE)
             .withExposedPorts(HTTP_PORT, PG_PORT)
             .withLogConsumer(outputFrame -> System.out.println(outputFrame.getUtf8String()));
 
     @Test
-    public void testMigration1_CreateTable() throws SQLException {
+    void testMigration1_CreateTable() throws SQLException {
         assertMigration(
                 "1",
                 "select table_name, designatedTimestamp, partitionBy,walEnabled from tables()",
@@ -56,7 +58,7 @@ public class QuestDBTest {
     }
 
     @Test
-    public void testMigration2_InsertData() throws SQLException {
+    void testMigration2_InsertData() throws SQLException {
         assertMigration(
                 "2",
                 "trades",
@@ -68,7 +70,7 @@ public class QuestDBTest {
     }
 
     @Test
-    public void testMigration3_RenameTable() throws SQLException {
+    void testMigration3_RenameTable() throws SQLException {
         assertMigration(
                 "3",
                 "rename_target",
@@ -78,7 +80,7 @@ public class QuestDBTest {
     }
 
     @Test
-    public void testMigration4_AddColumn() throws SQLException {
+    void testMigration4_AddColumn() throws SQLException {
         assertMigration(
                 "4",
                 "show create table trades",
@@ -95,7 +97,7 @@ public class QuestDBTest {
     }
 
     @Test
-    public void testMigration5_AlterColumnType() throws SQLException {
+    void testMigration5_AlterColumnType() throws SQLException {
         assertMigration(
                 "5",
                 "show create table trades",
@@ -112,7 +114,7 @@ public class QuestDBTest {
     }
 
     @Test
-    public void testMigration6_DropColumn() throws SQLException {
+    void testMigration6_DropColumn() throws SQLException {
         assertMigration(
                 "6",
                 "show create table trades",
@@ -128,7 +130,7 @@ public class QuestDBTest {
     }
 
     @Test
-    public void testMigration7_DropTable() throws SQLException {
+    void testMigration7_DropTable() throws SQLException {
         // rename_target must still be present: it proves dropping trades did not resurrect a
         // table under an earlier name via a stale table token. See V3__Rename_table.sql.
         assertMigration(
